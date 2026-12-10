@@ -1,17 +1,23 @@
 use std::iter::Peekable;
+use serde_json::Value;
 
-/// Removes trailing commas. Why does not `serde_json` support this natively??
+/// Parses a JSON string, but more leniently, introducing fixes before passing it to
+/// [`::serde_json::parse`]. See [`fix`].
+pub fn parse(input: &str) -> serde_json::Result<Value> {
+    let fixed = fix(input);
+    serde_json::from_str(&fixed)
+}
+
+/// Fixes a JSON string so it can parse more easily.
+///
+/// Why does not `serde_json` support this natively??
 pub fn fix(input: &str) -> String {
     let mut ret = String::new();
-    ret.reserve(input.as_bytes().len());
+    ret.reserve(input.len());
 
     let mut in_string = false;
     let mut it = input.chars().peekable();
-    loop {
-        let Some(&c) = it.peek() else {
-            break;
-        };
-
+    while let Some(&c) = it.peek() {
         if in_string {
             match c {
                 '\\' => {
