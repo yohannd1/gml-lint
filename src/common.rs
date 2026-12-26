@@ -1,37 +1,68 @@
-use std::{
-    path::{Path, PathBuf},
-    fs,
-};
 use crate::json;
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
 
-fn find_all_with_ext(root_dir: &str, ext: &str) -> Result<Vec<PathBuf>, String> {
-    let mut st = vec![PathBuf::from(root_dir)];
-    let mut ret = Vec::new();
+/// Iterator for walking through all files in a directory, recursively.
+pub struct FileIterDfs<'a> {
+    root: &'a Path,
+    is_start: bool,
+    stack: Vec<PathBuf>,
+}
 
-    let suff = format!(".{ext}");
-    let suff = &suff;
-
-    while let Some(p) = st.pop() {
-        let dir_iter =
-            fs::read_dir(&p).map_err(|e| format!("I/O error in {}: {e}", p.display()))?;
-
-        for entry in dir_iter {
-            let entry = entry.map_err(|e| format!("I/O error: {e}"))?;
-            let path = entry.path();
-
-            if path.is_dir() {
-                st.push(path);
-            } else if path.to_string_lossy().ends_with(suff) {
-                ret.push(path);
-            }
+impl<'a> FileIterDfs<'a> {
+    pub fn new(root: &'a Path) -> Self {
+        Self {
+            root,
+            is_start: true,
+            stack: vec![],
         }
     }
 
-    Ok(ret)
+    pub fn root(&self) -> &'a Path {
+        self.root
+    }
+
+    fn read_dir(&mut self, dir: impl AsRef<Path> + std::fmt::Debug) -> io::Result<()> {
+        for entry in fs::read_dir(dir)? {
+            self.stack.push(entry?.path());
+        }
+
+        Ok(())
+    }
+}
+
+impl Iterator for FileIterDfs<'_> {
+    type Item = PathBuf;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.is_start {
+            self.read_dir(self.root).expect("TODO");
+            self.is_start = false;
+        }
+
+        while let Some(p) = self.stack.pop() {
+            if p.is_dir() {
+                self.read_dir(p).expect("TODO");
+            } else {
+                return Some(p);
+            }
+        }
+
+        None
+    }
+}
+
+fn find_all_with_ext(root_dir: &str, ext: &str) -> Vec<PathBuf> {
+    let suff = format!(".{ext}");
+    FileIterDfs::new(Path::new(root_dir))
+        .filter(|p| p.to_string_lossy().ends_with(&suff))
+        .collect()
 }
 
 fn find_all_scripts(root_dir: &str) -> Result<Vec<PathBuf>, String> {
-    let ret = find_all_with_ext(root_dir, "yy")?
+    let ret = find_all_with_ext(root_dir, "yy")
         .into_iter()
         .filter(|p| is_script_file(p))
         .map(|mut p| {

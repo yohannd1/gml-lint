@@ -1,4 +1,5 @@
 use crate::prelude::*;
+use crate::common::FileIterDfs;
 
 pub struct CodeAnalyzer;
 
@@ -7,7 +8,11 @@ impl Analyzer for CodeAnalyzer {
         String::from("Code Analysis")
     }
 
-    fn analyze(&mut self, _state: &ProjectState) -> Result<Vec<String>, String> {
-        Ok(vec![format!("...")])
+    fn analyze(&mut self, state: &ProjectState) -> Result<Vec<String>, String> {
+        let mut v = vec![
+            "...".to_owned(),
+        ];
+
+        Ok(v)
     }
 }
