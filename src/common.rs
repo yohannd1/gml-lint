@@ -54,11 +54,9 @@ impl Iterator for FileIterDfs<'_> {
     }
 }
 
-fn find_all_with_ext(root_dir: &str, ext: &str) -> Vec<PathBuf> {
+fn find_all_with_ext(root_dir: &str, ext: &str) -> impl Iterator<Item = PathBuf> {
     let suff = format!(".{ext}");
-    FileIterDfs::new(Path::new(root_dir))
-        .filter(|p| p.to_string_lossy().ends_with(&suff))
-        .collect()
+    FileIterDfs::new(Path::new(root_dir)).filter(move |p| p.to_string_lossy().ends_with(&suff))
 }
 
 fn find_all_scripts(root_dir: &str) -> Result<Vec<PathBuf>, String> {

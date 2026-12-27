@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use crate::common::FileIterDfs;
+mod parser;
 
 pub struct CodeAnalyzer;
 
