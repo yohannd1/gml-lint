@@ -1,10 +1,11 @@
-WHITESPACE = _{ " " | "\n" | "\r\n" | "\t" | comment }
+WHITESPACE = _{ " " | "\n" | "\r\n" | "\t" | nscomment }
 
 main = { SOI ~ statement* ~ EOI }
 
-comment = { comment_multiline | comment_oneline }
-comment_multiline = @{ "/*" ~ ( !("*/") ~ ANY )* ~ "*/" }
-comment_oneline = @{ "//" ~ ( !NEWLINE ~ ANY )* }
+// "non significant comment" - one that cannot possibly ever be used for documentation / type info.
+nscomment = { nscomment_multiline | nscomment_oneline }
+nscomment_multiline = @{ "/*" ~ !("*") ~ ( !("*/") ~ ANY )* ~ "*/" }
+nscomment_oneline = @{ "//" ~ !("/") ~ ( !NEWLINE ~ ANY )* }
 
 statement = { decl }
 decl = { lvalue ~ "=" ~ expr ~ ";"? }
