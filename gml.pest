@@ -1,4 +1,15 @@
+WHITESPACE = _{ (" " | "\n" | "\r\n" | "\t")+ }
+
 main = {
     SOI
+    ~ stmt*
     ~ EOI
 }
+
+stmt = { decl }
+decl = { lvalue ~ "=" ~ expr ~ ";"? }
+lvalue = { ident }
+expr = { ident | number }
+
+ident = @{ ASCII_ALPHA ~ ASCII_ALPHANUMERIC* }
+number = @{ ("+" | "-")? ~ ASCII_DIGIT+ }

@@ -9,9 +9,7 @@ impl Analyzer for CodeAnalyzer {
     }
 
     fn analyze(&mut self, state: &ProjectState) -> Result<Vec<String>, String> {
-        let mut v = vec![
-            "...".to_owned(),
-        ];
+        let mut v = vec!["...".to_owned()];
 
         Ok(v)
     }
