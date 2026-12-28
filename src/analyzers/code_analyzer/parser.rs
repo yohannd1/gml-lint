@@ -47,7 +47,7 @@ mod tests {
     fn show_code(text: &str) {
         eprintln!("Code:");
         for line in text.split("\n") {
-            eprintln!("  {text}");
+            eprintln!("  {}", line.trim_end());
         }
     }
 
@@ -88,6 +88,10 @@ mod tests {
         apr(Rule::number, "1200");
         apr(Rule::number, "+500");
         apr(Rule::number, "-120");
+
+        apr(Rule::string, r#""foo""#);
+        apr(Rule::string, r#""bar\nbaz""#);
+        apr(Rule::string, r#""bar\"abc""#);
     }
 
     #[test]
@@ -98,7 +102,13 @@ mod tests {
 
         // two decls
         ap("x = 10; y = 20");
-        ap("x = 10\ny = 20");
+        ap("x = 10\ny = \"hello\"");
         ap("x = 10 y = 20"); // TODO: does this parse in GML?
+    }
+
+    #[test]
+    fn test_comment() {
+        ap("x = 10; // foo");
+        ap("x = /* bar */ 10;");
     }
 }

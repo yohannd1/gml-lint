@@ -1,15 +1,21 @@
-WHITESPACE = _{ (" " | "\n" | "\r\n" | "\t")+ }
+WHITESPACE = _{ " " | "\n" | "\r\n" | "\t" | comment }
 
-main = {
-    SOI
-    ~ stmt*
-    ~ EOI
-}
+main = { SOI ~ statement* ~ EOI }
 
-stmt = { decl }
+comment = { comment_multiline | comment_oneline }
+comment_multiline = @{ "/*" ~ ( !("*/") ~ ANY )* ~ "*/" }
+comment_oneline = @{ "//" ~ ( !NEWLINE ~ ANY )* }
+
+statement = { decl }
 decl = { lvalue ~ "=" ~ expr ~ ";"? }
 lvalue = { ident }
-expr = { ident | number }
+expr = { ident | number | string }
 
 ident = @{ ASCII_ALPHA ~ ASCII_ALPHANUMERIC* }
 number = @{ ("+" | "-")? ~ ASCII_DIGIT+ }
+
+string = @{ "\"" ~ string_inner* ~ "\"" }
+string_inner = @{
+    !("\"") ~ ANY
+    | "\\" ~ ("n" | "t" | "r" | "\"")
+}
