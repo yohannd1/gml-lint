@@ -13,9 +13,9 @@ impl Analyzer for RoomAnalyzer {
         let contents = fs::read_to_string(&state.project_file).expect("TODO");
         let obj = json::parse(&contents).expect("TODO");
 
-        let rooms: Vec<String> = obj["RoomOrderNodes"]
-            .as_array()
-            .expect("TODO")
+        let ron = obj["RoomOrderNodes"].as_array().expect("TODO");
+
+        let rooms: Vec<String> = ron
             .iter()
             .map(|r| {
                 r["roomId"]["path"]

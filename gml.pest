@@ -1,0 +1,61 @@
+WHITESPACE = _{ " " | "\n" | "\r\n" | "\t" | nscomment }
+
+main = { SOI ~ stmt* ~ EOI }
+
+// "non significant comment" - one that cannot possibly ever be used for documentation / type info.
+nscomment = { nscomment_multiline | nscomment_oneline }
+nscomment_multiline = @{ "/*" ~ !("*") ~ ( !("*/") ~ ANY )* ~ "*/" }
+nscomment_oneline = @{ "//" ~ !("/") ~ ( !NEWLINE ~ ANY )* }
+
+// FIXME: semicolons here are a complete mess.
+stmt = { null_stmt | block | decl | assign | for_loop | while_loop | with_stmt | expr }
+null_stmt = { ";" }
+block = { "{" ~ stmt* ~ "}" }
+decl = { decl_inner ~ ";"? }
+decl_inner = { "var" ~ ident ~ "=" ~ expr }
+assign = { assign_inner ~ ";"? }
+assign_inner = { lvalue ~ ("=" | "+=" | "-=" | "/=" | "*=") ~ expr }
+for_loop = { "for" ~ "(" ~ (decl_inner | assign_inner)? ~ ";" ~ expr? ~ ";" ~ expr? ~ ")" ~ stmt? }
+while_loop = { "while" ~ "(" ~ expr ~ ")" ~ stmt? }
+with_stmt = { "with" ~ "(" ~ expr ~ ")" ~ stmt? } // TODO: confirm if this one is right
+
+// TODO: confirm op list and proper precedence hierarchy
+expr = { ex_log }
+ex_log = { ex_rel ~ ( ("and" | "or" | "&&" | "||") ~ ex_log )* }
+ex_rel = { ex_num ~ ( ("<" | ">" | "<=" | ">=" | "!=" | "==") ~ ex_rel )* }
+ex_num = { ex_leaf ~ ( ("+" | "-" | "/" | "*") ~ ex_num )* }
+ex_leaf = {
+    "(" ~ expr ~ ")"
+    | "!" ~ expr
+    | "-" ~ expr
+    | inc_dec
+    | lvalue
+    | literal
+}
+
+inc_dec = {
+    ("++" | "--") ~ lvalue
+    | lvalue ~ ("++" | "--")
+}
+
+lvalue = { ident ~ access* }
+access = {
+    "." ~ ident
+    | "[" ~ "$" ~ expr ~ "]"
+    | "[" ~ "@" ~ expr ~ "]"
+    | "[" ~ "|" ~ expr ~ "]"
+    | "[" ~ expr ~ "]"
+}
+
+literal = { number | string | bool_true | bool_false }
+bool_true = { "true" }
+bool_false = { "false" }
+
+ident = @{ ("_" | ASCII_ALPHA) ~ ("_" | ASCII_ALPHANUMERIC)* }
+number = @{ ("+" | "-")? ~ ASCII_DIGIT+ }
+
+string = @{ "\"" ~ string_inner* ~ "\"" }
+string_inner = @{
+    !("\"") ~ ANY
+    | "\\" ~ ("n" | "t" | "r" | "\"")
+}

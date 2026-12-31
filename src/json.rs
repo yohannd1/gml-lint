@@ -1,5 +1,5 @@
 use std::iter::Peekable;
-use serde_json::Value;
+pub use serde_json::Value;
 
 /// Parses a JSON string, but more leniently, introducing fixes before passing it to
 /// [`::serde_json::parse`]. See [`fix`].
