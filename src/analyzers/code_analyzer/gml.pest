@@ -7,17 +7,33 @@ nscomment = { nscomment_multiline | nscomment_oneline }
 nscomment_multiline = @{ "/*" ~ !("*") ~ ( !("*/") ~ ANY )* ~ "*/" }
 nscomment_oneline = @{ "//" ~ !("/") ~ ( !NEWLINE ~ ANY )* }
 
-// FIXME: semicolons here are a complete mess.
-stmt = { null_stmt | block | decl | assign | for_loop | while_loop | with_stmt | expr }
-null_stmt = { ";" }
+// XXX: inevitably this is not gonna work properly, both because it operates on arbitrary tokens and because it's on a different pass. agh...
+macro = { "#macro" ~ ident ~ expr }
+
+stmt = {
+    macro
+    | block
+    | decl ~ ";"?
+    | assign ~ ";"?
+    | if_stmt
+    | for_stmt
+    | while_stmt
+    | with_stmt
+    | expr ~ ";"?
+    | null_stmt
+}
+
 block = { "{" ~ stmt* ~ "}" }
-decl = { decl_inner ~ ";"? }
-decl_inner = { "var" ~ ident ~ "=" ~ expr }
-assign = { assign_inner ~ ";"? }
-assign_inner = { lvalue ~ ("=" | "+=" | "-=" | "/=" | "*=") ~ expr }
-for_loop = { "for" ~ "(" ~ (decl_inner | assign_inner)? ~ ";" ~ expr? ~ ";" ~ expr? ~ ")" ~ stmt? }
-while_loop = { "while" ~ "(" ~ expr ~ ")" ~ stmt? }
-with_stmt = { "with" ~ "(" ~ expr ~ ")" ~ stmt? } // TODO: confirm if this one is right
+decl = { "var" ~ ident ~ "=" ~ expr }
+assign = { lvalue ~ assign_op ~ expr }
+for_stmt = { "for" ~ "(" ~ (decl | assign)? ~ ";" ~ expr? ~ ";" ~ expr? ~ ")" ~ stmt }
+while_stmt = { "while" ~ "(" ~ expr ~ ")" ~ stmt }
+with_stmt = { "with" ~ "(" ~ expr ~ ")" ~ stmt }
+if_stmt = { "if" ~ expr ~ stmt ~ ("else" ~ stmt)? }
+null_stmt = { ";" }
+
+assign_op = { "=" | "+=" | "-=" | "/=" | "*=" }
+inc_dec_op = { "++" | "--" }
 
 // TODO: confirm op list and proper precedence hierarchy
 expr = { ex_log }

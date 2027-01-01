@@ -33,3 +33,6 @@ Other annotations that I want to add:
 - `@type`: defines a new type alias
 
 - `@check-type VAR`: checks and reports the type of `VAR` (for debugging)
+
+TODO: explain limitations of the parser (for now I'm gonna stick with
+this)

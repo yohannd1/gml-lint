@@ -109,7 +109,7 @@ mod tests {
 
         ap("x = 10; y = 20");
         ap("x = 10\ny = \"hello\"");
-        ap("x = 10 y = 20"); // TODO: does this parse in GML?
+        ap("x = 10 y = 20"); // yes, this does parse in GML.
 
         ap("x++");
         ap("x--");
@@ -158,17 +158,21 @@ mod tests {
 
     #[test]
     fn test_control_flow() {
-        ap("with (_inst) {}");
-        ap("with (_inst);");
-        ap("with (_inst) x = 10;");
-        ap("with (_inst) { a = 1; b = 2; }");
+        apr(Rule::if_stmt, "if (true);");
+        apr(Rule::if_stmt, "if (true) x = 10; else x = 20;");
+        apr(Rule::if_stmt, "if true x = 10 else x = 20");
 
-        ap("while (cond);");
-        ap("while (cond) {}");
+        apr(Rule::with_stmt, "with (_inst) {}");
+        apr(Rule::with_stmt, "with (_inst);");
+        apr(Rule::with_stmt, "with (_inst) x = 10;");
+        apr(Rule::with_stmt, "with (_inst) { a = 1; b = 2; }");
 
-        ap("for (;;);");
-        ap("for (var i = 0; expr; expr);");
-        ap("for (var i = 0; foo; bar) { ok = 5; }");
-        ap("for (var i = 0; i < 10; i++) { x += 1; y += 2; }");
+        apr(Rule::while_stmt, "while (cond);");
+        apr(Rule::while_stmt, "while (cond) {}");
+
+        apr(Rule::for_stmt, "for (;;);");
+        apr(Rule::for_stmt, "for (var i = 0; expr; expr);");
+        apr(Rule::for_stmt, "for (var i = 0; foo; bar) { ok = 5; }");
+        apr(Rule::for_stmt, "for (var i = 0; i < 10; i++) { x += 1; y += 2; }");
     }
 }
