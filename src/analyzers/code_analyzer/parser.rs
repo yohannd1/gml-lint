@@ -5,7 +5,7 @@ use pest::{
 use pest_derive::Parser;
 
 #[derive(Parser)]
-#[grammar = "gml.pest"]
+#[grammar = "src/analyzers/code_analyzer/gml.pest"]
 struct GmlParserPriv;
 
 #[derive(Clone, Debug)]
@@ -15,6 +15,8 @@ pub struct ParseError {
 }
 
 pub struct GmlAst {}
+
+// TODO: OH GOD!! MACROS!!!!!!!!
 
 fn make_parse_error<R>(e: pest::error::Error<R>) -> ParseError
 where
@@ -137,6 +139,12 @@ mod tests {
     fn test_comment() {
         ap("x = 10; // foo");
         ap("x = /* bar */ 10;");
+    }
+
+    #[test]
+    fn test_macros() {
+        ap("#macro TEST 1");
+        ap("#macro TEST (5 + 20)");
     }
 
     #[test]
